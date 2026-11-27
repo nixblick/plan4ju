@@ -9,7 +9,7 @@ import { requireFamily } from "@/server/session";
 import { clearDoneAction, deleteItemAction, purgeClearedAction, saveItemAction, toggleItemAction } from "../einkauf-actions";
 import { EssenTabs } from "../essen/tabs";
 import { buttonCls, Card, ghostButtonCls, inputCls, Notice } from "../ui";
-import { ItemText } from "./item-text";
+import { ItemText, itemMeta } from "./item-text";
 import { RefreshButton } from "./refresh";
 
 export const dynamic = "force-dynamic";
@@ -64,11 +64,8 @@ function ItemFields({ item, shops, filter }: { item?: ShoppingItemView; shops: S
   );
 }
 
-function Row({ item, shops, filter }: { item: ShoppingItemView; shops: Shop[]; filter: string }) {
-  const shopNames = shops.filter((s) => item.shopIds.includes(s.id)).map((s) => s.name);
-  const meta = [item.note, shopNames.length ? shopNames.join(", ") : null, item.fromRecipes.length ? `aus Rezept ${item.fromRecipes.map((t) => `„${t}“`).join(", ")}` : null]
-    .filter(Boolean)
-    .join(" · ");
+function Row({ item, shops, filter, groupShopId = "" }: { item: ShoppingItemView; shops: Shop[]; filter: string; groupShopId?: string }) {
+  const meta = itemMeta(item, shops, groupShopId);
   const text = <ItemText item={item} meta={meta} />;
   return (
     <li className="border-b border-stone-100 py-0.5 last:border-0" data-testid={item.done || item.cleared ? "done-item" : "open-item"} data-category={item.category}>
@@ -165,7 +162,7 @@ export default async function Einkauf({ searchParams }: { searchParams: Promise<
             <section key={g.key} className="mb-3 last:mb-0" data-testid="shop-group">
               <h3 className="text-sm font-semibold uppercase tracking-wide text-stone-500">{g.name}</h3>
               {/* already in category order (sortByCategory); the pictogram replaces the category headings (#29) */}
-              <ul>{g.items.map((i) => <Row key={i.id} item={i} shops={all.shops} filter={filter} />)}</ul>
+              <ul>{g.items.map((i) => <Row key={i.id} item={i} shops={all.shops} filter={filter} groupShopId={g.key} />)}</ul>
             </section>
           ))
         )}

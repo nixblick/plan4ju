@@ -101,7 +101,10 @@ test.describe.serial("Einkaufsliste", () => {
     const kicher = p.getByTestId("open-item").filter({ hasText: "Kichererbsen" });
     await expect(kicher).toContainText("800 g");
     await expect(kicher).toContainText(`aus Rezept „${TITLE}“`);
-    await expect(p.getByTestId("open-item").filter({ hasText: "Kokosmilch" })).toContainText("Drogerie");
+    // grouped under its shop; the row does not repeat the shop of its heading
+    const drogerie = p.getByTestId("shop-group").filter({ has: p.getByRole("heading", { name: "Drogerie", exact: true }) });
+    await expect(drogerie.getByTestId("item-name")).toHaveText(["Kokosmilch"]);
+    await expect(drogerie.getByTestId("item-edit")).not.toContainText("Drogerie");
     await noOverflow(p);
 
     // a second transfer merges instead of duplicating

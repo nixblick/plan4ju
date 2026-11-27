@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## 0.9.6 (27.11.2026)
+
+- Change (#29, customer feedback): an open entry no longer repeats the shop of its group heading in the small text behind the product; other shops of the entry stay (an entry under "Supermarkt" that is also in "Drogerie" shows "Drogerie"). "Erledigt" and the shop-less group name all shops as before. `itemMeta` in `src/app/einkauf/item-text.tsx`, test in `tests/shopping-item-text.test.ts`.
+- Tests: `tests-e2e/einkauf-breite.spec.ts` checks a realistic list (several shops, long names) for horizontal overflow at 320, 375 and 390 px, also with the add and edit panels open.
 - Fix (#29): every entry of the shopping list shows its category pictogram, also those in "Erledigt" and "Weggeräumt" (the line was hidden for done entries). The line is one component, `ItemText` in `src/app/einkauf/item-text.tsx`, used by all three lists. Test in `tests/shopping-item-text.test.ts`.
 
 ## 0.9.5 (27.11.2026)

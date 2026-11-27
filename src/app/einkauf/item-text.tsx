@@ -9,6 +9,19 @@ export type ItemTextData = {
   done: boolean;
 };
 
+// Small text behind the product: note, shops and recipe. The shop the entry is grouped under is left out,
+// the group heading already names it (customer feedback on 0.9.5); other shops of the entry stay.
+export function itemMeta(
+  item: { note: string | null; shopIds: string[]; fromRecipes: string[] },
+  shops: { id: string; name: string }[],
+  groupShopId = "",
+) {
+  const shopNames = shops.filter((s) => s.id !== groupShopId && item.shopIds.includes(s.id)).map((s) => s.name);
+  return [item.note, shopNames.length ? shopNames.join(", ") : null, item.fromRecipes.length ? `aus Rezept ${item.fromRecipes.map((t) => `„${t}“`).join(", ")}` : null]
+    .filter(Boolean)
+    .join(" · ");
+}
+
 export const amount = (i: Pick<ItemTextData, "quantity" | "unit">) => [formatQuantity(i.quantity), i.unit].filter(Boolean).join(" ");
 
 // Compact line (customer wish #29): pictogram of the category in front of every entry, open or done,
