@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
-- Security (#34): `npm audit --omit=dev` reported 4× high through prisma 6 (`@prisma/config` pulls `effect` ≤3.22.0, ReDoS GHSA-7589-6fvf-x4pw, and `deepmerge-ts` <8, GHSA-ggr8-5vv4-36mx). `npm audit fix` cannot fix it without Prisma 7, so `package.json` pins both via `overrides` (effect ^3.22.1, deepmerge-ts ^8.0.2); audit now reports 0. Guard test in `tests/dependency-versions.test.ts`.
+- Security (#34): `npm audit --omit=dev` reported 4× high through prisma 6 (`@prisma/config` pulls `effect` ≤3.22.0, ReDoS GHSA-7589-6fvf-x4pw, and `deepmerge-ts` <8, GHSA-ggr8-5vv4-36mx). `npm audit fix` cannot fix it without Prisma 7, so `package.json` pins both via `overrides` (effect ^3.22.1, deepmerge-ts ^8.0.2); audit now reports 0. Guard test in `tests/dependency-versions.test.ts` (follow-up commit makes it pass the strict typecheck).
 
 ## 0.9.6 (27.11.2026)
 
