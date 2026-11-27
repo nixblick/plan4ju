@@ -66,17 +66,20 @@ test.afterAll(async () => {
   await admin.$disconnect();
 });
 
-for (const width of [320, 375, 390]) {
-  test(`Einkaufsliste ohne seitliches Wischen bei ${width} px`, async ({ browser }) => {
-    const ctx = await browser.newContext({ viewport: { width, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 });
-    const p = await ctx.newPage();
-    await p.goto("/anmelden");
-    await p.getByLabel("E-Mail-Adresse").fill(who.email);
-    await p.getByLabel("Kennwort").fill(who.phrase);
-    await p.getByRole("button", { name: /Anmelden/ }).click();
-    await p.getByRole("button", { name: "Öffnen" }).click();
-    await expect(p.getByTestId("week")).toBeVisible();
+// One sign-in for all widths: the sign-in limit (5 per minute) is shared with the other specs of the run.
+test("Einkaufsliste ohne seitliches Wischen bei 320, 375 und 390 px", async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 375, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 });
+  const p = await ctx.newPage();
+  await p.goto("/anmelden");
+  await p.getByLabel("E-Mail-Adresse").fill(who.email);
+  await p.getByLabel("Kennwort").fill(who.phrase);
+  await p.getByRole("button", { name: /Anmelden/ }).click();
+  await p.getByRole("button", { name: "Öffnen" }).click();
+  await expect(p.getByTestId("week")).toBeVisible();
+  const drogerie = (await admin.shop.findFirst({ where: { familyId, name: "Drogerie" } }))!.id;
 
+  for (const width of [320, 375, 390]) {
+    await p.setViewportSize({ width, height: 844 });
     await p.goto("/einkauf");
     await expect(p.getByTestId("open-item")).toHaveCount(ITEMS.length);
     await noOverflow(p, `${width} Liste`);
@@ -89,8 +92,8 @@ for (const width of [320, 375, 390]) {
     await p.getByTestId("open-item").filter({ hasText: "Pfefferminztee" }).getByTestId("item-name").click();
     await expect(p.getByRole("button", { name: "Speichern" })).toBeVisible();
     await noOverflow(p, `${width} Bearbeiten offen`);
-    await p.goto(`/einkauf?laden=${await admin.shop.findFirst({ where: { familyId, name: "Drogerie" } }).then((s) => s!.id)}`);
+    await p.goto(`/einkauf?laden=${drogerie}`);
     await noOverflow(p, `${width} Filter Drogerie`);
-    await ctx.close();
-  });
-}
+  }
+  await ctx.close();
+});
