@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## 0.9.4 (27.11.2026)
+
 - Fix (#31): the map test for temporary events read the detail page with the real clock, which archived the event early once 21.11.2026 had passed; it now uses a fixed date.
 - Change (#30, customer wish): an open entry on the shopping list is edited by tapping its name (amount, name, note and shops are the `<summary>` of the edit panel); the separate "Bearbeiten" button is gone. Done entries stay plain text. Acceptance in `tests-e2e/abnahme-0.9.spec.ts`.
 
