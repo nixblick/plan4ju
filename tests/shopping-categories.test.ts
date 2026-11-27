@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CATEGORY_KEYS, guessCategory, resolveCategory, type Category } from "../src/lib/shopping-categories";
+import { CATEGORY_ICONS, CATEGORY_KEYS, guessCategory, sortByCategory, resolveCategory, type Category } from "../src/lib/shopping-categories";
 
 // Local word list (no AI, no external service): plural, compounds and the known traps.
 const CASES: [string, Category][] = [
@@ -60,5 +60,26 @@ describe("resolveCategory", () => {
     expect(resolveCategory(null, "WURST", "Rinderhack")).toBe("WURST");
     expect(resolveCategory(null, null, "Rinderhack")).toBe("FLEISCH");
     expect(resolveCategory("KAPUTT", "AUCH", "Rinderhack")).toBe("FLEISCH");
+  });
+});
+
+describe("sortByCategory (#29)", () => {
+  it("orders by category, keeps the order inside a category, puts entries without category last", () => {
+    const items = [
+      { id: "a", category: "SONSTIGES" },
+      { id: "b", category: null },
+      { id: "c", category: "OBST" },
+      { id: "d", category: "FLEISCH" },
+      { id: "e", category: "OBST" },
+      { id: "f", category: "unbekannt" },
+      { id: "g", category: "FLEISCH" },
+    ];
+    expect(sortByCategory(items).map((i) => i.id)).toEqual(["d", "g", "c", "e", "a", "b", "f"]);
+    expect(items[0]!.id).toBe("a"); // input untouched
+  });
+
+  it("has a pictogram for every category", () => {
+    for (const k of CATEGORY_KEYS) expect(CATEGORY_ICONS[k]).toMatch(/\S/);
+    expect(new Set(Object.values(CATEGORY_ICONS)).size).toBe(CATEGORY_KEYS.length);
   });
 });

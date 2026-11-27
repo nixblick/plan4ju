@@ -2,7 +2,7 @@ import Link from "next/link";
 import { errorMessages, okMessages, one } from "@/lib/messages";
 import { formatQuantity } from "@/lib/recipes";
 import { SHOPPING_LIMITS as L } from "@/lib/shopping";
-import { CATEGORIES, CATEGORY_KEYS } from "@/lib/shopping-categories";
+import { CATEGORIES, CATEGORY_ICONS, CATEGORY_KEYS } from "@/lib/shopping-categories";
 import { getShoppingList, type ShoppingItemView } from "@/server/services/shopping";
 import { getModules } from "@/server/services/modules";
 import { requireFamily } from "@/server/session";
@@ -67,46 +67,52 @@ function ItemFields({ item, shops, filter }: { item?: ShoppingItemView; shops: S
 
 function Row({ item, shops, filter }: { item: ShoppingItemView; shops: Shop[]; filter: string }) {
   const shopNames = shops.filter((s) => item.shopIds.includes(s.id)).map((s) => s.name);
-  // Spans (display block), not paragraphs: the text sits inside a <summary>, which only takes phrasing content.
+  const meta = [item.note, shopNames.length ? shopNames.join(", ") : null, item.fromRecipes.length ? `aus Rezept ${item.fromRecipes.map((t) => `„${t}“`).join(", ")}` : null]
+    .filter(Boolean)
+    .join(" · ");
+  // Compact line (customer wish #29): pictogram of the category, amount and name, note and shops small behind.
+  // Spans only: the text sits inside a <summary>, which only takes phrasing content.
   const text = (
-    <>
-      <span className={`block break-words ${item.done ? "text-stone-500 line-through" : ""}`}>
+    <span className="flex min-w-0 items-baseline gap-2">
+      {item.done ? null : (
+        <span className="shrink-0 text-base leading-none" role="img" aria-label={CATEGORIES[item.category]} title={CATEGORIES[item.category]} data-testid="item-icon">
+          {CATEGORY_ICONS[item.category]}
+        </span>
+      )}
+      <span className={`min-w-0 break-words ${item.done ? "text-stone-500 line-through" : ""}`}>
         {amount(item) ? <span className="font-medium tabular-nums">{amount(item)} </span> : null}
         <span data-testid="item-name">{item.name}</span>
+        {meta ? <span className="ml-1 text-xs text-stone-500">{meta}</span> : null}
       </span>
-      {item.note ? <span className="block break-words text-sm text-stone-600">{item.note}</span> : null}
-      <span className="block break-words text-xs text-stone-500">
-        {[shopNames.length ? shopNames.join(", ") : null, item.fromRecipes.length ? `aus Rezept ${item.fromRecipes.map((t) => `„${t}“`).join(", ")}` : null].filter(Boolean).join(" · ")}
-      </span>
-    </>
+    </span>
   );
   return (
-    <li className="border-b border-stone-100 py-2 last:border-0" data-testid={item.done || item.cleared ? "done-item" : "open-item"}>
-      <div className="flex items-start gap-3">
+    <li className="border-b border-stone-100 py-0.5 last:border-0" data-testid={item.done || item.cleared ? "done-item" : "open-item"} data-category={item.category}>
+      <div className="flex items-start gap-2">
         <form action={toggleItemAction}>
           {filter ? <input type="hidden" name="filter" value={filter} /> : null}
           <input type="hidden" name="itemId" value={item.id} />
           <input type="hidden" name="done" value={item.done ? "0" : "1"} />
           <button
-            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border text-lg ${item.done ? "border-green-600 bg-green-50 text-green-700" : "border-stone-300 bg-white"}`}
+            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border text-lg ${item.done ? "border-green-600 bg-green-50 text-green-700" : "border-stone-300 bg-white"}`}
             aria-label={item.done ? `${item.name} wiederherstellen` : `${item.name} abhaken`}
           >
             {item.done ? "✓" : ""}
           </button>
         </form>
         {item.done ? (
-          <div className="min-w-0 flex-1 pt-2">{text}</div>
+          <div className="min-w-0 flex-1 pt-2.5">{text}</div>
         ) : (
           // An open entry is edited by tapping its name (customer wish #30); no separate edit button.
           <details className="min-w-0 flex-1">
-            <summary className="block min-h-11 cursor-pointer list-none pt-2 [&::-webkit-details-marker]:hidden" data-testid="item-edit">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center [&::-webkit-details-marker]:hidden" data-testid="item-edit">
               {text}
             </summary>
             <form action={saveItemAction} className="mt-2 space-y-3 rounded-xl bg-stone-50 p-3">
               <ItemFields item={item} shops={shops} filter={filter} />
               <button className={buttonCls}>Speichern</button>
             </form>
-            <form action={deleteItemAction} className="mt-2">
+            <form action={deleteItemAction} className="mt-2 mb-2">
               {filter ? <input type="hidden" name="filter" value={filter} /> : null}
               <input type="hidden" name="itemId" value={item.id} />
               <button className={ghostButtonCls}>Löschen</button>
@@ -174,12 +180,8 @@ export default async function Einkauf({ searchParams }: { searchParams: Promise<
           groups.map((g) => (
             <section key={g.key} className="mb-3 last:mb-0" data-testid="shop-group">
               <h3 className="text-sm font-semibold uppercase tracking-wide text-stone-500">{g.name}</h3>
-              {CATEGORY_KEYS.filter((c) => g.items.some((i) => i.category === c)).map((c) => (
-                <div key={c} data-testid="category-group" data-category={c}>
-                  <h4 className="mt-2 text-xs font-medium text-stone-600">{CATEGORIES[c]}</h4>
-                  <ul>{g.items.filter((i) => i.category === c).map((i) => <Row key={i.id} item={i} shops={all.shops} filter={filter} />)}</ul>
-                </div>
-              ))}
+              {/* already in category order (sortByCategory); the pictogram replaces the category headings (#29) */}
+              <ul>{g.items.map((i) => <Row key={i.id} item={i} shops={all.shops} filter={filter} />)}</ul>
             </section>
           ))
         )}

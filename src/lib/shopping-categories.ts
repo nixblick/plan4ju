@@ -22,6 +22,31 @@ export const isCategory = (v: unknown): v is Category => typeof v === "string" &
 /** Sort position: the order of the list above (Sonstiges last). */
 export const categoryRank = (c: Category): number => CATEGORY_KEYS.indexOf(c);
 
+/** Pictogram per category, shown in front of each entry (#29). Plain emoji: no icon library. */
+export const CATEGORY_ICONS: Record<Category, string> = {
+  FLEISCH: "🥩",
+  WURST: "🌭",
+  FISCH: "🐟",
+  KAESE: "🧀",
+  GEMUESE: "🥕",
+  OBST: "🍎",
+  GETRAENKE: "🥤",
+  GEWUERZ: "🧂",
+  TIEFKUEHL: "🧊",
+  SUESSIGKEITEN: "🍫",
+  KONSERVEN: "🥫",
+  SONSTIGES: "🛒",
+};
+
+/**
+ * Orders entries by category (the order of CATEGORIES, Sonstiges last); an entry without a valid category goes
+ * after all of them. Stable: inside a category the incoming order stays. Returns a new array.
+ */
+export function sortByCategory<T extends { category: string | null | undefined }>(items: readonly T[]): T[] {
+  const rank = (c: string | null | undefined) => (isCategory(c) ? categoryRank(c) : CATEGORY_KEYS.length);
+  return items.map((item, i) => ({ item, i })).sort((a, b) => rank(a.item.category) - rank(b.item.category) || a.i - b.i).map((x) => x.item);
+}
+
 const WORDS: Record<Exclude<Category, "SONSTIGES">, string[]> = {
   FLEISCH: [
     "fleisch", "hack", "hackfleisch", "gehacktes", "rind", "rinder", "schwein", "kalb", "lamm", "huhn", "hähnchen", "hühnchen", "hendl", "pute",

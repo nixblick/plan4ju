@@ -1,7 +1,7 @@
 import type { PrismaClient } from "@prisma/client";
 import { z } from "zod";
 import { addSource, DEFAULT_SHOPS, mergeAmounts, nameKey, SHOPPING_LIMITS as L } from "../../lib/shopping";
-import { categoryRank, isCategory, resolveCategory, type Category } from "../../lib/shopping-categories";
+import { isCategory, resolveCategory, sortByCategory, type Category } from "../../lib/shopping-categories";
 import { ConflictError, NotFoundError } from "../errors";
 import { withModule } from "./modules";
 import { withFamily, type FamilyContext } from "../tenant";
@@ -138,7 +138,7 @@ export function getShoppingList(userId: string, familyId: string, opts: { shopId
       return {
         shops,
         // by category, then as before (oldest first)
-        open: view.filter((i) => !i.done && !i.cleared).sort((a, b) => categoryRank(a.category) - categoryRank(b.category)),
+        open: sortByCategory(view.filter((i) => !i.done && !i.cleared)),
         done: view.filter((i) => i.done && !i.cleared),
         cleared: view.filter((i) => i.cleared),
       };

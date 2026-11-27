@@ -244,4 +244,35 @@ test.describe.serial("Abnahme Release 0.9", () => {
     await expect(a.getByRole("status")).toContainText("Gespeichert");
     await expect(a.getByTestId("open-item").filter({ hasText: ITEM })).toContainText("kernig");
   });
+
+  test("Einkaufsliste kompakt: Piktogramm je Kategorie, nach Kategorie sortiert, Tipp auf Namen bearbeitet (#29)", async () => {
+    const a = pages.anna!;
+    const names = { cola: `Cola ${run}`, hack: `Rinderhack ${run}`, papier: `Klopapier ${run}` };
+    for (const n of [names.papier, names.cola, names.hack]) {
+      await a.goto("/einkauf");
+      await a.getByText("+ Eintrag hinzufügen").click();
+      const add = a.locator("form").filter({ has: a.getByRole("button", { name: "Auf die Liste" }) });
+      await add.getByLabel("Artikel").fill(n);
+      await add.getByRole("button", { name: "Auf die Liste" }).click();
+      await expect(a.getByRole("status")).toContainText("Auf die Einkaufsliste gesetzt");
+    }
+    const order = await a.getByTestId("open-item").evaluateAll((els) => els.map((e) => e.getAttribute("data-category")));
+    const pos = (c: string) => order.indexOf(c);
+    expect(pos("FLEISCH")).toBeLessThan(pos("GETRAENKE"));
+    expect(pos("GETRAENKE")).toBeLessThan(pos("SONSTIGES"));
+    expect(order.lastIndexOf("SONSTIGES")).toBe(order.length - 1);
+    // no category headings any more, the pictogram stands in front of the product
+    await expect(a.getByTestId("category-group")).toHaveCount(0);
+    const hack = a.getByTestId("open-item").filter({ hasText: names.hack });
+    await expect(hack.getByRole("img", { name: "Fleisch" })).toHaveText("🥩");
+    await expect(a.getByTestId("open-item").filter({ hasText: names.cola }).getByRole("img", { name: "Getränke" })).toBeVisible();
+    // compact: one line per entry at 375 px
+    const box = await hack.boundingBox();
+    expect(box!.height).toBeLessThanOrEqual(56);
+    await noOverflow(a);
+    await a.screenshot({ path: `${shots}/09-einkauf-kompakt.png`, fullPage: true });
+    // #30 stays: tapping the name opens the edit panel
+    await hack.getByTestId("item-name").click();
+    await expect(hack.getByRole("button", { name: "Speichern" })).toBeVisible();
+  });
 });

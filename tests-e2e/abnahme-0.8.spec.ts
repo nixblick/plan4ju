@@ -213,8 +213,9 @@ test.describe.serial("Abnahme Release 0.8", () => {
     await add("Orangensaft");
     await add(SPECIAL, "Gewürz");
     await add(SPECIAL); // same name, no choice: remembered
-    const groups = a.getByTestId("category-group");
-    expect(await groups.evaluateAll((els) => els.map((e) => e.getAttribute("data-category")))).toEqual(["FLEISCH", "OBST", "GETRAENKE", "GEWUERZ", "SONSTIGES"]);
+    // since #29 one compact list in category order (pictogram instead of headings)
+    const rows = a.getByTestId("open-item");
+    expect(await rows.evaluateAll((els) => els.map((e) => e.getAttribute("data-category")))).toEqual(["FLEISCH", "OBST", "GETRAENKE", "GEWUERZ", "GEWUERZ", "SONSTIGES"]);
     await expect(a.locator("[data-category=GEWUERZ] [data-testid=item-name]")).toHaveText([SPECIAL, SPECIAL]);
     await expect(a.locator("[data-category=FLEISCH] [data-testid=item-name]")).toHaveText(["Rinderhack"]);
     await expect(a.locator("[data-category=SONSTIGES] [data-testid=item-name]")).toHaveText(["Klopapier"]);
