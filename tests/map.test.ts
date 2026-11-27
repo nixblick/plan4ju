@@ -122,7 +122,7 @@ describe("temporary events", () => {
   it("archives after the last local day in the family time zone, never permanent points", async () => {
     const ev = await createPoi(f.userA, f.familyA, point("Herbstfest", { startDate: "2026-11-20", endDate: "2026-11-21" }), app);
     const one = await createPoi(f.userA, f.familyA, point("Flohmarkt", { startDate: "2026-11-21" }), app);
-    expect((await getPoi(f.userA, f.familyA, one.id, app)).endDate).toBe("2026-11-21"); // one-day event
+    expect((await getPoi(f.userA, f.familyA, one.id, app, new Date("2026-11-21T12:00:00Z"))).endDate).toBe("2026-11-21"); // one-day event
     const ids = async (now: Date, archived = false) => (await listPois(f.userA, f.familyA, { archived }, app, now)).map((p) => p.id);
     // 2026-11-21 23:30 UTC is already 2026-11-22 00:30 in Berlin: over.
     expect(await ids(new Date("2026-11-21T22:30:00Z"))).toContain(ev.id); // 23:30 Berlin, last day
