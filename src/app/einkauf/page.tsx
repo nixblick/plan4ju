@@ -67,6 +67,19 @@ function ItemFields({ item, shops, filter }: { item?: ShoppingItemView; shops: S
 
 function Row({ item, shops, filter }: { item: ShoppingItemView; shops: Shop[]; filter: string }) {
   const shopNames = shops.filter((s) => item.shopIds.includes(s.id)).map((s) => s.name);
+  // Spans (display block), not paragraphs: the text sits inside a <summary>, which only takes phrasing content.
+  const text = (
+    <>
+      <span className={`block break-words ${item.done ? "text-stone-500 line-through" : ""}`}>
+        {amount(item) ? <span className="font-medium tabular-nums">{amount(item)} </span> : null}
+        <span data-testid="item-name">{item.name}</span>
+      </span>
+      {item.note ? <span className="block break-words text-sm text-stone-600">{item.note}</span> : null}
+      <span className="block break-words text-xs text-stone-500">
+        {[shopNames.length ? shopNames.join(", ") : null, item.fromRecipes.length ? `aus Rezept ${item.fromRecipes.map((t) => `„${t}“`).join(", ")}` : null].filter(Boolean).join(" · ")}
+      </span>
+    </>
+  );
   return (
     <li className="border-b border-stone-100 py-2 last:border-0" data-testid={item.done || item.cleared ? "done-item" : "open-item"}>
       <div className="flex items-start gap-3">
@@ -81,31 +94,26 @@ function Row({ item, shops, filter }: { item: ShoppingItemView; shops: Shop[]; f
             {item.done ? "✓" : ""}
           </button>
         </form>
-        <div className="min-w-0 flex-1 pt-2">
-          <p className={`break-words ${item.done ? "text-stone-500 line-through" : ""}`}>
-            {amount(item) ? <span className="font-medium tabular-nums">{amount(item)} </span> : null}
-            <span data-testid="item-name">{item.name}</span>
-          </p>
-          {item.note ? <p className="break-words text-sm text-stone-600">{item.note}</p> : null}
-          <p className="break-words text-xs text-stone-500">
-            {[shopNames.length ? shopNames.join(", ") : null, item.fromRecipes.length ? `aus Rezept ${item.fromRecipes.map((t) => `„${t}“`).join(", ")}` : null].filter(Boolean).join(" · ")}
-          </p>
-        </div>
+        {item.done ? (
+          <div className="min-w-0 flex-1 pt-2">{text}</div>
+        ) : (
+          // An open entry is edited by tapping its name (customer wish #30); no separate edit button.
+          <details className="min-w-0 flex-1">
+            <summary className="block min-h-11 cursor-pointer list-none pt-2 [&::-webkit-details-marker]:hidden" data-testid="item-edit">
+              {text}
+            </summary>
+            <form action={saveItemAction} className="mt-2 space-y-3 rounded-xl bg-stone-50 p-3">
+              <ItemFields item={item} shops={shops} filter={filter} />
+              <button className={buttonCls}>Speichern</button>
+            </form>
+            <form action={deleteItemAction} className="mt-2">
+              {filter ? <input type="hidden" name="filter" value={filter} /> : null}
+              <input type="hidden" name="itemId" value={item.id} />
+              <button className={ghostButtonCls}>Löschen</button>
+            </form>
+          </details>
+        )}
       </div>
-      {!item.done ? (
-        <details className="ml-14 mt-1">
-          <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm underline">Bearbeiten</summary>
-          <form action={saveItemAction} className="mt-2 space-y-3 rounded-xl bg-stone-50 p-3">
-            <ItemFields item={item} shops={shops} filter={filter} />
-            <button className={buttonCls}>Speichern</button>
-          </form>
-          <form action={deleteItemAction} className="mt-2">
-            {filter ? <input type="hidden" name="filter" value={filter} /> : null}
-            <input type="hidden" name="itemId" value={item.id} />
-            <button className={ghostButtonCls}>Löschen</button>
-          </form>
-        </details>
-      ) : null}
     </li>
   );
 }

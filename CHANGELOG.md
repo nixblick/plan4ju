@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+- Change (#30, customer wish): an open entry on the shopping list is edited by tapping its name (amount, name, note and shops are the `<summary>` of the edit panel); the separate "Bearbeiten" button is gone. Done entries stay plain text. Acceptance in `tests-e2e/abnahme-0.9.spec.ts`.
+
 ## 0.9.3 (21.11.2026)
 
 - Cleanup (#27): the waste module no longer names a city. The service link comes from the optional env `WASTE_INFO_URL` (https, empty = no link; `wasteInfoUrl()` replaces the hard-coded constant), page text says "Entsorger", docs (`konzept`, `masterprompt`, `module`) describe it city-neutral. Test data in `feedback` tests was already "Familie Muster".

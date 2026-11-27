@@ -220,4 +220,28 @@ test.describe.serial("Abnahme Release 0.9", () => {
     await expect(b.getByTestId("share-card")).toHaveCount(0);
     await anon.close();
   });
+
+  test("Einkaufsliste: Klick auf den Namen öffnet die Bearbeitung, kein Bearbeiten-Knopf (#30)", async () => {
+    const a = pages.anna!;
+    const ITEM = `Haferflocken ${run}`;
+    await a.goto("/einkauf");
+    await a.getByText("+ Eintrag hinzufügen").click();
+    const add = a.locator("form").filter({ has: a.getByRole("button", { name: "Auf die Liste" }) });
+    await add.getByLabel("Artikel").fill(ITEM);
+    await add.getByRole("button", { name: "Auf die Liste" }).click();
+    await expect(a.getByRole("status")).toContainText("Auf die Einkaufsliste gesetzt");
+
+    const row = a.getByTestId("open-item").filter({ hasText: ITEM });
+    await expect(row.getByText("Bearbeiten", { exact: true })).toHaveCount(0);
+    await expect(row.getByRole("button", { name: "Speichern" })).toBeHidden();
+    await row.getByTestId("item-name").click();
+    await expect(row.getByRole("button", { name: "Speichern" })).toBeVisible();
+    await expect(row.getByRole("button", { name: "Löschen" })).toBeVisible();
+    await noOverflow(a);
+    await a.screenshot({ path: `${shots}/08-einkauf-bearbeiten.png`, fullPage: true });
+    await row.getByLabel("Notiz").fill("kernig");
+    await row.getByRole("button", { name: "Speichern" }).click();
+    await expect(a.getByRole("status")).toContainText("Gespeichert");
+    await expect(a.getByTestId("open-item").filter({ hasText: ITEM })).toContainText("kernig");
+  });
 });
