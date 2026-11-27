@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## 0.9.5 (27.11.2026)
+
 - Change (#29, customer wish): the open entries of the shopping list are a compact list, one line per entry: check box, pictogram of the category (emoji, `CATEGORY_ICONS` in `src/lib/shopping-categories.ts`), amount and name, note, shops and recipe small behind. The category headings are gone; the list is ordered by category (`sortByCategory`, stable, entries without a valid category last). Tapping the name still opens the edit panel (#30); done entries are unchanged. Tests in `tests/shopping-categories.test.ts`, acceptance in `tests-e2e/abnahme-0.9.spec.ts`.
 
 ## 0.9.4 (27.11.2026)
