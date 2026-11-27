@@ -2,20 +2,19 @@ import Link from "next/link";
 import { errorMessages, okMessages, one } from "@/lib/messages";
 import { formatQuantity } from "@/lib/recipes";
 import { SHOPPING_LIMITS as L } from "@/lib/shopping";
-import { CATEGORIES, CATEGORY_ICONS, CATEGORY_KEYS } from "@/lib/shopping-categories";
+import { CATEGORIES, CATEGORY_KEYS } from "@/lib/shopping-categories";
 import { getShoppingList, type ShoppingItemView } from "@/server/services/shopping";
 import { getModules } from "@/server/services/modules";
 import { requireFamily } from "@/server/session";
 import { clearDoneAction, deleteItemAction, purgeClearedAction, saveItemAction, toggleItemAction } from "../einkauf-actions";
 import { EssenTabs } from "../essen/tabs";
 import { buttonCls, Card, ghostButtonCls, inputCls, Notice } from "../ui";
+import { ItemText } from "./item-text";
 import { RefreshButton } from "./refresh";
 
 export const dynamic = "force-dynamic";
 
 type Shop = { id: string; name: string };
-
-const amount = (i: ShoppingItemView) => [formatQuantity(i.quantity), i.unit].filter(Boolean).join(" ");
 
 function ItemFields({ item, shops, filter }: { item?: ShoppingItemView; shops: Shop[]; filter: string }) {
   const p = item ? `e-${item.id}-` : "neu-";
@@ -70,22 +69,7 @@ function Row({ item, shops, filter }: { item: ShoppingItemView; shops: Shop[]; f
   const meta = [item.note, shopNames.length ? shopNames.join(", ") : null, item.fromRecipes.length ? `aus Rezept ${item.fromRecipes.map((t) => `„${t}“`).join(", ")}` : null]
     .filter(Boolean)
     .join(" · ");
-  // Compact line (customer wish #29): pictogram of the category, amount and name, note and shops small behind.
-  // Spans only: the text sits inside a <summary>, which only takes phrasing content.
-  const text = (
-    <span className="flex min-w-0 items-baseline gap-2">
-      {item.done ? null : (
-        <span className="shrink-0 text-base leading-none" role="img" aria-label={CATEGORIES[item.category]} title={CATEGORIES[item.category]} data-testid="item-icon">
-          {CATEGORY_ICONS[item.category]}
-        </span>
-      )}
-      <span className={`min-w-0 break-words ${item.done ? "text-stone-500 line-through" : ""}`}>
-        {amount(item) ? <span className="font-medium tabular-nums">{amount(item)} </span> : null}
-        <span data-testid="item-name">{item.name}</span>
-        {meta ? <span className="ml-1 text-xs text-stone-500">{meta}</span> : null}
-      </span>
-    </span>
-  );
+  const text = <ItemText item={item} meta={meta} />;
   return (
     <li className="border-b border-stone-100 py-0.5 last:border-0" data-testid={item.done || item.cleared ? "done-item" : "open-item"} data-category={item.category}>
       <div className="flex items-start gap-2">
@@ -203,7 +187,7 @@ export default async function Einkauf({ searchParams }: { searchParams: Promise<
           <ul className="mt-2">
             {list.cleared.map((i) => (
               <li key={i.id} className="flex items-center justify-between gap-3 border-b border-stone-100 py-2 last:border-0" data-testid="cleared-item">
-                <span className="min-w-0 break-words text-stone-600">{[amount(i), i.name].filter(Boolean).join(" ")}</span>
+                <span className="min-w-0 flex-1 text-stone-600"><ItemText item={i} meta="" /></span>
                 <form action={toggleItemAction}>
                   {filter ? <input type="hidden" name="filter" value={filter} /> : null}
                   <input type="hidden" name="itemId" value={i.id} />
