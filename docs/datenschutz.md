@@ -3,6 +3,23 @@
 Stand 0.5.16. Diese Seite beschreibt, was Plan4JU technisch tut. Sie ist **keine Rechtsberatung**
 und ersetzt weder eine Datenschutzerklärung noch eine Prüfung durch den Betreiber.
 
+## Datenschutzseite `/datenschutz` (seit 0.9.8)
+
+Öffentlich, ohne Anmeldung, verlinkt von `/anmelden`, aus der Fußzeile (abgemeldet), neben der
+Versionszeile (angemeldet). Inhalt: Verantwortlicher, was gespeichert wird, Karte und Adresssuche,
+Besucherzählung und KI-Rezeptidee nur wenn eingeschaltet, Rechte. Alles Betreiberspezifische kommt
+zur Laufzeit aus der Umgebung (`src/server/privacy-page.ts`), nichts steht im Code:
+
+| Variable | Wirkung |
+|---|---|
+| `PRIVACY_CONTROLLER` | Name und Anschrift des Verantwortlichen; fehlt sie, zeigt die Seite „Betreiber noch nicht eingetragen“ |
+| `PRIVACY_CONTACT` | Kontaktweg (z. B. E-Mail), optional |
+| `ANALYTICS_NAME` | Name des Zähldienstes; ohne ihn der Host aus `ANALYTICS_SCRIPT_URL`. Ohne gültige `ANALYTICS_SCRIPT_URL` fehlt der Abschnitt |
+| `MAP_TILE_URL` | Host der Kartenkacheln wird genannt (Vorgabe OpenStreetMap) |
+| `AI_PROVIDER` + Schlüssel | Abschnitt Rezeptidee; der Schlüssel erscheint nie |
+
+Tests: `tests/privacy-page.test.ts`, Abnahme in `tests-e2e/abnahme-0.9.spec.ts`.
+
 ## Datenexport (Art. 15 und 20 DSGVO)
 
 `Konto → Meine Daten herunterladen` (`GET /api/konto/export`, nur mit Sitzung, 10 Abrufe je Stunde)

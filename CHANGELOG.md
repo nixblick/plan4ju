@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## 0.9.8 (28.11.2026)
+
+- Feature (#35): public privacy page `/datenschutz`, no sign-in needed, linked from `/anmelden`, the signed-out footer and next to the version line when signed in. It says what the app stores (account with password hash only, family data, images, feedback, backups), names the map tile host and the address search (Nominatim), and shows the visitor count section only when `ANALYTICS_SCRIPT_URL` is valid and the AI recipe idea section only when `AI_PROVIDER` and its key are set; rights point to export and account deletion under Konto. Operator, contact and the counting service's name come from the runtime env (`PRIVACY_CONTROLLER`, `PRIVACY_CONTACT`, `ANALYTICS_NAME`, placeholders in `.env.example`); without `PRIVACY_CONTROLLER` the page shows "Betreiber noch nicht eingetragen". `privacyInfo` in `src/server/privacy-page.ts`, text in `src/app/datenschutz/content.tsx`, tests in `tests/privacy-page.test.ts`, acceptance in `tests-e2e/abnahme-0.9.spec.ts`, docs in `docs/datenschutz.md`.
+
 ## 0.9.7 (28.11.2026)
 
 - Fix: the optional analytics tracker reports via an image request, but the Content Security Policy only allowed its origin in `script-src` and `connect-src`; the browser would have blocked every count. `img-src` now allows it too (`buildCsp` in `src/proxy.ts`).

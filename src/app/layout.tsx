@@ -92,7 +92,10 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
                 <form action={logoutAction}>
                   <button className={`${ghostButtonCls} w-full`}>Abmelden</button>
                 </form>
-                <p className="px-3 text-xs text-stone-400" data-testid="app-version">{VERSION}</p>
+                <p className="px-3 text-xs text-stone-400">
+                  <span data-testid="app-version">{VERSION}</span> ·{" "}
+                  <Link href="/datenschutz" className="underline">Datenschutz</Link>
+                </p>
               </div>
             </aside>
             <div className="min-w-0 flex-1">
@@ -110,7 +113,10 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
               </header>
               <main className="mx-auto max-w-6xl px-4 pb-28 pt-5 md:px-8 md:pb-10 md:pt-8">
                 {children}
-                <p className="mt-8 text-center text-xs text-stone-400 md:hidden">{VERSION}</p>
+                <p className="mt-8 text-center text-xs text-stone-400 md:hidden">
+                  {VERSION} ·{" "}
+                  <Link href="/datenschutz" className="inline-flex min-h-11 items-center underline">Datenschutz</Link>
+                </p>
               </main>
             </div>
             <nav
@@ -130,8 +136,9 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
               </div>
             </header>
             <main className="mx-auto max-w-5xl px-4 py-6 md:py-10">{children}</main>
-            <footer className="mx-auto max-w-5xl px-4 pb-6 text-center text-xs text-stone-400" data-testid="app-version">
-              {VERSION}
+            <footer className="mx-auto max-w-5xl px-4 pb-6 text-center text-xs text-stone-400">
+              <span data-testid="app-version">{VERSION}</span> ·{" "}
+              <Link href="/datenschutz" className="underline">Datenschutz</Link>
             </footer>
           </>
         )}

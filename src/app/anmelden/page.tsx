@@ -42,6 +42,11 @@ export default async function Anmelden({ searchParams }: { searchParams: Promise
             </Link>
           </p>
           <p className="mt-2 text-sm text-stone-600">Plan4JU ist nur mit Einladung nutzbar.</p>
+          <p className="mt-2 text-sm">
+            <Link href="/datenschutz" className="text-stone-600 underline" data-testid="datenschutz-link">
+              Datenschutz
+            </Link>
+          </p>
         </Card>
       </div>
       <Funktionen />

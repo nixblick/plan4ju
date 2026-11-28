@@ -275,4 +275,23 @@ test.describe.serial("Abnahme Release 0.9", () => {
     await hack.getByTestId("item-name").click();
     await expect(hack.getByRole("button", { name: "Speichern" })).toBeVisible();
   });
+
+  test("Datenschutzseite ohne Anmeldung, verlinkt von der Anmeldung und aus dem Menü (#35)", async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport: { width: 375, height: 812 } });
+    const p = await ctx.newPage();
+    await p.goto("/anmelden");
+    await p.getByTestId("datenschutz-link").click();
+    await expect(p).toHaveURL(/\/datenschutz$/);
+    await expect(p.getByRole("heading", { name: "Datenschutz", level: 1 })).toBeVisible();
+    await expect(p.getByRole("heading", { name: "Was die App speichert" })).toBeVisible();
+    await expect(p.getByRole("heading", { name: "Deine Rechte" })).toBeVisible();
+    await noOverflow(p);
+    await p.screenshot({ path: `${shots}/10-datenschutz.png`, fullPage: true });
+    await ctx.close();
+    // signed in: link next to the version line
+    const a = pages.anna!;
+    await a.goto("/");
+    await a.getByRole("main").getByRole("link", { name: "Datenschutz" }).click();
+    await expect(a.getByRole("heading", { name: "Datenschutz", level: 1 })).toBeVisible();
+  });
 });
