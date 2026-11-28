@@ -109,7 +109,10 @@ Do not forward client-supplied `X-Forwarded-For` unchanged (set it as above).
 
 If `ANALYTICS_SCRIPT_URL` is set (full URL of a tracker script), the page includes
 `<script defer src="$ANALYTICS_SCRIPT_URL" data-site="$ANALYTICS_SITE">` and the Content Security Policy allows that
-origin. Without the variable nothing is emitted and no third-party origin is allowed. Read at runtime, no rebuild needed.
+origin (`script-src`, `connect-src`, `img-src`). Without the variable nothing is emitted and no third-party origin is
+allowed. Read at runtime, no rebuild needed. The script is not loaded on pages whose URL carries a secret (invitation,
+shared wishlist, password reset, any `token`/`code`/`key` query parameter, see `src/lib/analytics-paths.ts`), so no
+link token can end up in the statistics. Only full page loads are counted, not in-app navigation.
 
 ## Verify before release
 

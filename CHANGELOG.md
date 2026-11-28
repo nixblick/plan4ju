@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Fix: the optional analytics tracker reports via an image request, but the Content Security Policy only allowed its origin in `script-src` and `connect-src`; the browser would have blocked every count. `img-src` now allows it too (`buildCsp` in `src/proxy.ts`).
+- Privacy: the analytics script is no longer loaded on pages whose URL carries a secret (invitation link, shared wishlist, password reset, any `token`/`code`/`key` query parameter). A small client component (`src/app/analytics-script.tsx`) inserts it only after checking `isSecretUrl` (`src/lib/analytics-paths.ts`). Random link tokens do not always look like tokens to a statistics tool, so they must not reach it at all. Tests in `tests/analytics.test.ts`.
+
 - Security (#34): `npm audit --omit=dev` reported 4× high through prisma 6 (`@prisma/config` pulls `effect` ≤3.22.0, ReDoS GHSA-7589-6fvf-x4pw, and `deepmerge-ts` <8, GHSA-ggr8-5vv4-36mx). `npm audit fix` cannot fix it without Prisma 7, so `package.json` pins both via `overrides` (effect ^3.22.1, deepmerge-ts ^8.0.2); audit now reports 0. Guard test in `tests/dependency-versions.test.ts` (follow-up commit makes it pass the strict typecheck).
 
 ## 0.9.6 (27.11.2026)

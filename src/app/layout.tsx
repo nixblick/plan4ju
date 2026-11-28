@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { analyticsConfig } from "@/server/analytics";
+import { AnalyticsScript } from "./analytics-script";
 import { activeFamilyId, getSessionUser } from "@/server/session";
 import { DEFAULT_MODULES } from "@/server/active-modules";
 import { getModules } from "@/server/services/modules";
@@ -70,7 +71,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     <html lang="de" className={outfit.variable}>
       <body className="min-h-screen antialiased">
         <SwRegister />
-        {analytics ? <script defer src={analytics.src} {...(analytics.site ? { "data-site": analytics.site } : {})} /> : null}
+        {analytics ? <AnalyticsScript src={analytics.src} site={analytics.site} /> : null}
         {user ? (
           <div className="md:flex">
             <aside className="hidden md:sticky md:top-0 md:flex md:h-screen md:w-60 md:shrink-0 md:flex-col md:gap-1 md:border-r md:border-stone-200 md:bg-white md:p-4">

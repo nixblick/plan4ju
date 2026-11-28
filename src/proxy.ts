@@ -11,7 +11,8 @@ export function buildCsp(dev: boolean, analyticsOrigin?: string, tileOrigin?: st
     "default-src 'self'",
     `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""}${extra}`,
     "style-src 'self' 'unsafe-inline'",
-    `img-src 'self' data:${tileOrigin ? ` ${tileOrigin}` : ""}`,
+    // The analytics tracker reports via an image request, so its origin is needed here too.
+    `img-src 'self' data:${tileOrigin ? ` ${tileOrigin}` : ""}${extra}`,
     "font-src 'self'",
     `connect-src 'self'${dev ? " ws: wss:" : ""}${extra}`,
     "manifest-src 'self'",
