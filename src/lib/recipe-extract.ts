@@ -121,13 +121,20 @@ function draftFrom(o: Record<string, unknown>, sourceUrl: string | null): Recipe
 }
 
 function fromJsonLd(html: string, sourceUrl: string | null): RecipeDraft | null {
-  const re = /<script[^>]{0,500}type\s*=\s*["']?application\/ld\+json["']?[^>]{0,500}>([\s\S]*?)<\/script>/gi;
-  let m: RegExpExecArray | null;
+  // Opening tag by a bounded regex, the end by a plain search from there: a lazy `[\s\S]*?` up to `</script>`
+  // would scan to the end of the page for every opening tag without a closing one (quadratic on hostile pages).
+  const open = /<script[^>]{0,500}type\s*=\s*["']?application\/ld\+json["']?[^>]{0,500}>/gi;
+  const close = /<\/script>/gi;
   let n = 0;
-  while ((m = re.exec(html)) && n++ < 50) {
+  while (open.exec(html) && n++ < 50) {
+    close.lastIndex = open.lastIndex;
+    const end = close.exec(html);
+    if (!end) break; // no closing tag after this one, so none after any later opening tag either
+    const body = html.slice(open.lastIndex, end.index);
+    open.lastIndex = close.lastIndex;
     let data: unknown;
     try {
-      data = JSON.parse(m[1]!.trim());
+      data = JSON.parse(body.trim());
     } catch {
       continue;
     }
