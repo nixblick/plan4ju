@@ -10,6 +10,7 @@ import { rotateSecurityStamp } from "./device-cookie";
 import { forgetKnownDevices } from "./ratelimit";
 import { authSecret, baseUrl } from "./env";
 import { sendMailInBackground } from "./mail";
+import { cleanUserName } from "../lib/user-name";
 
 /**
  * Registration only works inside an invitation flow: onboarding.ts runs sign-up within
@@ -23,6 +24,12 @@ export const invitationSignUp = new AsyncLocalStorage<{ email: string }>();
 const ARGON = { memoryCost: 19456, timeCost: 2, parallelism: 1 } as const;
 
 export const MIN_PASSWORD_LENGTH = 10;
+
+/**
+ * Better Auth routes the app never calls (there is no auth client in the browser). /update-user would let a
+ * signed-in account set its name and image over HTTP, past the app's own input limits.
+ */
+const UNUSED_PATHS = ["/update-user"];
 
 export const auth = betterAuth({
   appName: "Plan4JU",
@@ -45,7 +52,7 @@ export const auth = betterAuth({
       sendMailInBackground({
         to: user.email,
         subject: "Plan4JU: Zugang zurücksetzen",
-        text: `Hallo ${user.name},\n\nüber diesen Link kannst du ein neues Kennwort setzen (eine Stunde gültig):\n${url}\n\nWenn du das nicht angefordert hast, ignoriere diese Nachricht.`,
+        text: `Hallo ${cleanUserName(user.name)},\n\nüber diesen Link kannst du ein neues Kennwort setzen (eine Stunde gültig):\n${url}\n\nWenn du das nicht angefordert hast, ignoriere diese Nachricht.`,
       });
     },
   },
@@ -57,7 +64,7 @@ export const auth = betterAuth({
       sendMailInBackground({
         to: user.email,
         subject: "Plan4JU: E-Mail-Adresse bestätigen",
-        text: `Hallo ${user.name},\n\nbitte bestätige deine E-Mail-Adresse:\n${url}`,
+        text: `Hallo ${cleanUserName(user.name)},\n\nbitte bestätige deine E-Mail-Adresse:\n${url}`,
       });
     },
   },
@@ -92,6 +99,10 @@ export const auth = betterAuth({
   },
   databaseHooks: {
     user: {
+      // The name ends up in mail text: limit it on every write, whatever the route.
+      update: {
+        before: async (user) => (typeof user.name === "string" ? { data: { ...user, name: cleanUserName(user.name) } } : undefined),
+      },
       create: {
         before: async (user) => {
           const ctx = invitationSignUp.getStore();
@@ -99,7 +110,7 @@ export const auth = betterAuth({
             throw new APIError("FORBIDDEN", { message: "Registration is by invitation only" });
           }
           // The invitation link was delivered to this address.
-          return { data: { ...user, emailVerified: true } };
+          return { data: { ...user, name: cleanUserName(user.name), emailVerified: true } };
         },
       },
     },
@@ -116,7 +127,7 @@ const ACTION_ONLY_PATHS = ["/sign-in/email", "/request-password-reset"];
 /** Entry point for the /api/auth route: sets the trusted client address before Better Auth sees the request. */
 export function handleAuthRequest(req: Request): Promise<Response> {
   const path = new URL(req.url).pathname.replace(/\/+$/, "").toLowerCase();
-  if (ACTION_ONLY_PATHS.some((p) => path.endsWith(p))) {
+  if ([...ACTION_ONLY_PATHS, ...UNUSED_PATHS].some((p) => path.endsWith(p))) {
     return Promise.resolve(new Response(JSON.stringify({ message: "Not found" }), { status: 404, headers: { "content-type": "application/json" } }));
   }
   return auth.handler(new Request(req, { headers: withClientIp(req.headers) }));
