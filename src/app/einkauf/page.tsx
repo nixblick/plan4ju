@@ -117,11 +117,12 @@ export default async function Einkauf({ searchParams }: { searchParams: Promise<
   const filter = shop?.id ?? "";
   const list = shop ? await getShoppingList(user.id, familyId, { shopId: shop.id }) : all;
 
-  // Without a filter the open entries are grouped by their first shop in shop order.
+  // Without a filter the open entries are grouped by shop in shop order. An entry with several shops
+  // shows under each of them; it is one entry, so ticking it off removes it everywhere (feedback 0.9.7).
   const groups = shop
     ? [{ key: shop.id, name: shop.name, items: list.open }]
     : [
-        ...all.shops.map((s) => ({ key: s.id, name: s.name, items: list.open.filter((i) => all.shops.find((x) => i.shopIds.includes(x.id))?.id === s.id) })),
+        ...all.shops.map((s) => ({ key: s.id, name: s.name, items: list.open.filter((i) => i.shopIds.includes(s.id)) })),
         { key: "ohne", name: "Ohne Geschäft", items: list.open.filter((i) => i.shopIds.length === 0) },
       ].filter((g) => g.items.length);
 

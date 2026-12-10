@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Fix (aus plan4ju-feedback#17): in the "Alle" view an entry with several shops (e.g. Drogerie and Supermarkt) now shows under each of its shops, not only the first. It stays one entry, so ticking it off removes it from all groups. `src/app/einkauf/page.tsx`, e2e in `tests-e2e/einkauf.spec.ts`.
+
 ## 0.9.8 (28.11.2026)
 
 - Feature (#35): public privacy page `/datenschutz`, no sign-in needed, linked from `/anmelden`, the signed-out footer and next to the version line when signed in. It says what the app stores (account with password hash only, family data, images, feedback, backups), names the map tile host and the address search (Nominatim), and shows the visitor count section only when `ANALYTICS_SCRIPT_URL` is valid and the AI recipe idea section only when `AI_PROVIDER` and its key are set; rights point to export and account deletion under Konto. Operator, contact and the counting service's name come from the runtime env (`PRIVACY_CONTROLLER`, `PRIVACY_CONTACT`, `ANALYTICS_NAME`, placeholders in `.env.example`); without `PRIVACY_CONTROLLER` the page shows "Betreiber noch nicht eingetragen". `privacyInfo` in `src/server/privacy-page.ts`, text in `src/app/datenschutz/content.tsx`, tests in `tests/privacy-page.test.ts`, acceptance in `tests-e2e/abnahme-0.9.spec.ts`, docs in `docs/datenschutz.md`.

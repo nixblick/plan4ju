@@ -164,6 +164,27 @@ test.describe.serial("Einkaufsliste", () => {
     await expect(a.locator("main")).not.toContainText("Fremder Einkauf");
   });
 
+  test("Eintrag in zwei Geschäften steht unter beiden, abhaken nimmt ihn aus beiden", async () => {
+    const p = pages.anna!;
+    await p.goto("/einkauf");
+    await p.getByText("+ Eintrag hinzufügen").click();
+    const add = p.locator("form").filter({ has: p.getByRole("button", { name: "Auf die Liste" }) });
+    await add.getByLabel("Artikel").fill("Taschentücher");
+    await add.getByRole("checkbox", { name: "Drogerie" }).check();
+    await add.getByRole("checkbox", { name: "Supermarkt" }).check();
+    await add.getByRole("button", { name: "Auf die Liste" }).click();
+    await expect(p.getByRole("status")).toContainText("Auf die Einkaufsliste gesetzt");
+
+    const group = (name: string) => p.getByTestId("shop-group").filter({ has: p.getByRole("heading", { name, exact: true }) });
+    await expect(group("Drogerie").getByTestId("open-item").filter({ hasText: "Taschentücher" })).toHaveCount(1);
+    await expect(group("Supermarkt").getByTestId("open-item").filter({ hasText: "Taschentücher" })).toHaveCount(1);
+    await noOverflow(p);
+
+    await group("Supermarkt").getByRole("button", { name: "Taschentücher abhaken" }).click();
+    await expect(p.getByTestId("done-item").filter({ hasText: "Taschentücher" })).toHaveCount(1);
+    await expect(p.getByTestId("open-item").filter({ hasText: "Taschentücher" })).toHaveCount(0);
+  });
+
   test("Konto: Seite erreichbar, Kennwort ändern prüft das aktuelle (375 px)", async () => {
     const p = pages.anna!;
     await p.getByRole("banner").getByRole("link", { name: "Konto" }).click();
