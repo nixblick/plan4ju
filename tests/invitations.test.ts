@@ -133,6 +133,17 @@ describe("looking up and accepting", () => {
     expect((await lookupInvitation(inv.token)).status).toBe("valid");
   });
 
+  it("removing a member revokes their other open invitations", async () => {
+    const u = await newUser("twice");
+    const first = await createInvitation(f.userA, f.familyA, { email: u.email });
+    const second = await createInvitation(f.userA, f.familyA, { email: u.email });
+    expect(await acceptInvitation(u.id, first.token)).toBe(f.familyA);
+    await removeMember(f.userA, f.familyA, u.id);
+    expect((await lookupInvitation(second.token)).status).toBe("revoked");
+    await expect(acceptInvitation(u.id, second.token)).rejects.toBeInstanceOf(InvalidInvitationError);
+    expect(await admin.familyMembership.count({ where: { familyId: f.familyA, userId: u.id } })).toBe(0);
+  });
+
   it("the accepting user must be the one in the database context", async () => {
     const u = await newUser("ctx");
     const inv = await createInvitation(f.userA, f.familyA, { email: u.email });

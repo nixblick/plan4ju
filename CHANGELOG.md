@@ -3,6 +3,9 @@
 ## [Unreleased]
 
 - Security: the recipe import finds the end of a JSON-LD block with a plain search instead of a lazy regex up to `</script>`. A page with many opening tags and no closing tag made the old pattern scan to the end of the page for every tag (quadratic, blocking the server). `fromJsonLd` in `src/lib/recipe-extract.ts`, tests in `tests/recipes-lib.test.ts`.
+- Security: removing a member also revokes the open invitations of the family to that member's address. A second invitation sent earlier (e.g. a resend) would otherwise let the removed person straight back in. `removeMember` in `src/server/services/members.ts`, test in `tests/invitations.test.ts`.
+- Security: `/api/auth/change-password` is no longer served over HTTP (404), like sign-in and password reset (#26). It bypassed the limit of 5 password changes per user in 15 minutes that `changePasswordAction` applies; the app only changes passwords through that action. Test in `tests/auth.test.ts`.
+
 ## 0.9.9 (10.12.2026)
 
 - Fix (aus plan4ju-feedback#17): in the "Alle" view an entry with several shops (e.g. Drogerie and Supermarkt) now shows under each of its shops, not only the first. It stays one entry, so ticking it off removes it from all groups. `src/app/einkauf/page.tsx`, e2e in `tests-e2e/einkauf.spec.ts`; `tests-e2e/einkauf-breite.spec.ts` counts one row per shop.

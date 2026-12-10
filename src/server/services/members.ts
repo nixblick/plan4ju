@@ -104,6 +104,14 @@ export function removeMember(userId: string, familyId: string, targetUserId: str
         throw new ConflictError("A family needs at least one owner");
       }
       await ctx.tx.wishlistShare.deleteMany({ where: { familyId, createdById: targetUserId } });
+      // Another open invitation to the same address would let the person straight back in.
+      const person = await ctx.tx.user.findUnique({ where: { id: targetUserId }, select: { email: true } });
+      if (person) {
+        await ctx.tx.familyInvitation.updateMany({
+          where: { familyId, email: person.email.toLowerCase(), acceptedAt: null, revokedAt: null },
+          data: { revokedAt: now },
+        });
+      }
       await ctx.tx.familyMembership.delete({ where: { id: target.id } });
       const profiles = await ctx.tx.familyProfile.findMany({ where: { familyId, userId: targetUserId }, select: { id: true } });
       await ctx.tx.familyProfile.updateMany({ where: { familyId, userId: targetUserId }, data: { userId: null } });
