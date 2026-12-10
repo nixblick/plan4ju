@@ -4,7 +4,7 @@
 
 ## 0.9.9 (10.12.2026)
 
-- Fix (aus plan4ju-feedback#17): in the "Alle" view an entry with several shops (e.g. Drogerie and Supermarkt) now shows under each of its shops, not only the first. It stays one entry, so ticking it off removes it from all groups. `src/app/einkauf/page.tsx`, e2e in `tests-e2e/einkauf.spec.ts`.
+- Fix (aus plan4ju-feedback#17): in the "Alle" view an entry with several shops (e.g. Drogerie and Supermarkt) now shows under each of its shops, not only the first. It stays one entry, so ticking it off removes it from all groups. `src/app/einkauf/page.tsx`, e2e in `tests-e2e/einkauf.spec.ts`; `tests-e2e/einkauf-breite.spec.ts` counts one row per shop.
 
 ## 0.9.8 (28.11.2026)
 

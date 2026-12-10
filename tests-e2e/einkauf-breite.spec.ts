@@ -81,15 +81,17 @@ test("Einkaufsliste ohne seitliches Wischen bei 320, 375 und 390 px", async ({ b
   for (const width of [320, 375, 390]) {
     await p.setViewportSize({ width, height: 844 });
     await p.goto("/einkauf");
-    await expect(p.getByTestId("open-item")).toHaveCount(ITEMS.length);
+    // an entry with several shops shows under each of them (plan4ju-feedback#17)
+    await expect(p.getByTestId("open-item")).toHaveCount(ITEMS.reduce((n, i) => n + Math.max(1, i.shops.length), 0));
+    const supermarkt = p.getByTestId("shop-group").filter({ has: p.getByRole("heading", { name: "Supermarkt", exact: true }) });
     await noOverflow(p, `${width} Liste`);
     // the row does not repeat the shop of its group heading, other shops stay
     await expect(p.getByTestId("open-item").filter({ hasText: "Schlagsahne" }).getByTestId("item-edit")).not.toContainText("Supermarkt");
-    await expect(p.getByTestId("open-item").filter({ hasText: "Pfefferminztee" }).getByTestId("item-edit")).toContainText("Drogerie");
-    await expect(p.getByTestId("open-item").filter({ hasText: "Pfefferminztee" }).getByTestId("item-edit")).not.toContainText("Supermarkt");
+    await expect(supermarkt.getByTestId("open-item").filter({ hasText: "Pfefferminztee" }).getByTestId("item-edit")).toContainText("Drogerie");
+    await expect(supermarkt.getByTestId("open-item").filter({ hasText: "Pfefferminztee" }).getByTestId("item-edit")).not.toContainText("Supermarkt");
     await p.getByText("+ Eintrag hinzufügen").click();
     await noOverflow(p, `${width} Hinzufügen offen`);
-    await p.getByTestId("open-item").filter({ hasText: "Pfefferminztee" }).getByTestId("item-name").click();
+    await supermarkt.getByTestId("open-item").filter({ hasText: "Pfefferminztee" }).getByTestId("item-name").click();
     await expect(p.getByRole("button", { name: "Speichern" })).toBeVisible();
     await noOverflow(p, `${width} Bearbeiten offen`);
     await p.goto(`/einkauf?laden=${drogerie}`);
