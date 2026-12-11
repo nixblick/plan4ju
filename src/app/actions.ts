@@ -17,6 +17,7 @@ import { acceptInvitation, createInvitation, revokeInvitation } from "@/server/s
 import { addChildProfile, changeMemberRole, deleteChildProfile, removeMember } from "@/server/services/members";
 import { clearActiveFamily, requireFamily, requireUser, setActiveFamily } from "@/server/session";
 import { safeNext } from "@/lib/safe-next";
+import { cleanUserName } from "@/lib/user-name";
 
 const text = (f: FormData, k: string) => String(f.get(k) ?? "");
 const MIN = 60 * 1000;
@@ -197,7 +198,7 @@ export async function inviteAction(form: FormData) {
     sendMailInBackground({
       to: inv.email,
       subject: "Einladung zu Plan4JU",
-      text: `${a.user.name} lädt dich zu Plan4JU ein.\n\nÜber diesen Link kannst du die Einladung annehmen (7 Tage gültig, einmal verwendbar):\n${baseUrl()}/einladung/${inv.token}\n`,
+      text: `${cleanUserName(a.user.name)} lädt dich zu Plan4JU ein.\n\nÜber diesen Link kannst du die Einladung annehmen (7 Tage gültig, einmal verwendbar):\n${baseUrl()}/einladung/${inv.token}\n`,
     });
     return "eingeladen";
   });
