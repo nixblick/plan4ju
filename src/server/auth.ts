@@ -108,10 +108,11 @@ export const auth = betterAuth({
 });
 
 /**
- * Routes that only exist for the server actions (actions.ts calls auth.api directly). Over HTTP they would
- * bypass the per-account login brake (guardedLogin) and the per-address mail limit, so they are not served.
+ * Routes that only exist for the server actions (actions.ts, konto-actions.ts call auth.api directly). Over HTTP
+ * they would bypass the per-account login brake (guardedLogin), the per-address mail limit and the per-user limit
+ * on password changes (5 in 15 minutes), so they are not served.
  */
-const ACTION_ONLY_PATHS = ["/sign-in/email", "/request-password-reset"];
+const ACTION_ONLY_PATHS = ["/sign-in/email", "/request-password-reset", "/change-password"];
 
 /** Entry point for the /api/auth route: sets the trusted client address before Better Auth sees the request. */
 export function handleAuthRequest(req: Request): Promise<Response> {

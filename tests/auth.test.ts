@@ -267,8 +267,8 @@ describe("e-mail verification and password reset (Mailpit)", () => {
 });
 
 describe("rate limits", () => {
-  it("the direct HTTP routes for sign-in and password reset are not served (they would bypass account brake and mail limit)", async () => {
-    for (const path of ["sign-in/email", "request-password-reset", "sign-in/email/", "SIGN-IN/EMAIL"]) {
+  it("the direct HTTP routes for sign-in, password reset and password change are not served (they would bypass account brake and limits)", async () => {
+    for (const path of ["sign-in/email", "request-password-reset", "sign-in/email/", "SIGN-IN/EMAIL", "change-password"]) {
       const res = await handleAuthRequest(
         new Request(`http://localhost:3000/api/auth/${path}`, {
           method: "POST",

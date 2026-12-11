@@ -149,4 +149,15 @@ describe("extractRecipe", () => {
     extractRecipe("<script type=application/ld+json" + "<".repeat(200_000) + ' itemtype="https://schema.org/Recipe"' + "<a itemprop='x'".repeat(20_000));
     expect(Date.now() - t).toBeLessThan(2000);
   });
+
+  it("stays fast on many JSON-LD opening tags without a closing tag", () => {
+    const t = Date.now();
+    expect(extractRecipe("<script type=application/ld+json>".repeat(60_000))).toBeNull();
+    expect(Date.now() - t).toBeLessThan(2000);
+  });
+
+  it("reads JSON-LD after a broken block and in upper-case tags", () => {
+    const d = extractRecipe('<script type="application/ld+json">{kaputt</script><SCRIPT TYPE="application/ld+json">{"@type":"Recipe","name":"Suppe"}</SCRIPT>')!;
+    expect(d.title).toBe("Suppe");
+  });
 });
