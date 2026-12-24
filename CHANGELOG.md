@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Security (development tools only, nothing in the shipped app): cross-spawn 7.0.6 -> 7.1.2 (GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh, GHSA-w3gc-668g-rf8f) and minimatch 10.2.6 -> 11.0.22 (GHSA-c859-jr93-m5j4, GHSA-g3hv-75wg-m249), the latter through typescript-eslint 8.72.2 -> 8.77.0. Lock file only, all within the declared ranges.
 - Privacy page: the visitor count section lists everything the tracker stores (referring domain, scroll depth, clicks too) and names Global Privacy Control next to Do Not Track.
 
 ## 0.9.10 (13.12.2026)
