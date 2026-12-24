@@ -44,12 +44,13 @@ export function PrivacyContent({ info }: { info: PrivacyInfo }) {
         <Card title="Besucherzählung">
           <P>
             Diese Installation zählt Besuche mit <strong data-testid="analytics-name">{info.analytics.name}</strong> (Skript von{" "}
-            {info.analytics.host}). Erfasst werden die aufgerufene Seite, die grobe Bildschirmgröße, die Sprache, die Zeitzone, die
-            Hauptversion des Browsers und die Familie des Betriebssystems.
+            {info.analytics.host}). Erfasst werden die aufgerufene Seite, die Domain der verweisenden Seite, die Fenstergröße, die Sprache, die
+            Zeitzone, der Browser mit Hauptversion, das Betriebssystem, wie weit gescrollt wird und welche externen Links und Downloads
+            angeklickt werden.
           </P>
           <Ul>
             <Li>Keine Cookies, keine gespeicherte IP-Adresse.</Li>
-            <Li>Hat dein Browser „Do Not Track“ eingeschaltet, wird nicht gezählt.</Li>
+            <Li>Meldet dein Browser „Do Not Track“ oder „Global Privacy Control“, wird nicht gezählt.</Li>
             <Li>Seiten mit einem Geheimnis im Link (Einladung, geteilter Wunschzettel, Kennwort zurücksetzen) werden nie gezählt.</Li>
           </Ul>
         </Card>

@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Privacy page: the visitor count section lists everything the tracker stores (referring domain, scroll depth, clicks too) and names Global Privacy Control next to Do Not Track.
+
 ## 0.9.10 (13.12.2026)
 
 - German "page not found" page, `robots.txt` and `sitemap.xml` (public pages only).
